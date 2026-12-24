@@ -1,0 +1,8 @@
+{
+  "name": "StudyStack labs",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "hostRequirements": { "cpus": 2 },
+  "postCreateCommand": "pip install -q -r requirements.txt",
+  "postStartCommand": "docker compose up -d --wait"
+}
