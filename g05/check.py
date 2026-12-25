@@ -1,4 +1,4 @@
-"""Chấm lab G05: mỗi bước một tiến trình riêng, như thể máy vừa khởi động lại. python g05/check.py [solution]"""
+"""Grades lab G05: every step is a separate process, as if the machine had just restarted. python g05/check.py [solution]"""
 import importlib.util
 import subprocess
 import sys
@@ -24,26 +24,26 @@ def paid(ref):
         return [r[0] for r in db.execute("SELECT amount FROM ledger WHERE ref = %s", (ref,))]
 
 
-def ok(cond, vi, en, log=""):
+def ok(cond, en, vi, log=""):
     global fails
     fails += not cond
-    print("✓" if cond else "✗", f"{vi} / {en}")
+    print("✓" if cond else "✗", f"{en} / {vi}")
     if not cond and log:
         print("   ", log.split("\n")[-1][:200])
 
 
 a, b = (f"T-{uuid.uuid4().hex[:6]}" for _ in range(2))
 _, log = run("start", a, 500000)
-ok("chờ duyệt" in log and not paid(a), "dừng lại, chưa chuyển tiền", "stops before any money moves", log)
+ok("waiting for approval" in log and not paid(a), "stops before any money moves", "dừng lại, chưa chuyển tiền", log)
 good, log = run("resume", a, "yes")
-ok(good and paid(a) == [500000], "tiến trình mới vẫn chạy tiếp và chuyển đúng số tiền", "a new process resumes and transfers the right amount", log)
+ok(good and paid(a) == [500000], "a new process resumes and transfers the right amount", "tiến trình mới vẫn chạy tiếp và chuyển đúng số tiền", log)
 run("start", b, 900000); good, log = run("resume", b, "no")
-ok(good and not paid(b), "từ chối thì không chuyển", "a rejection moves nothing", log)
-try:  # sập giữa lúc chuyển xong và lúc lưu tiến độ: bước transfer bị gọi lại
+ok(good and not paid(b), "a rejection moves nothing", "từ chối thì không chuyển", log)
+try:  # crash between a finished transfer and saving progress: the transfer step is called again
     c = f"T-{uuid.uuid4().hex[:6]}"
     lab.transfer({"ref": c, "amount": 7}); lab.transfer({"ref": c, "amount": 7}); again, log = paid(c) == [7], ""
 except Exception as e:
     again, log = False, str(e)
-ok(again, "chạy lại bước chuyển không chuyển hai lần", "re-running the transfer step does not pay twice", log)
-print("\nĐạt. / Passed." if not fails else f"\nCòn {fails} việc. / {fails} left.")
+ok(again, "re-running the transfer step does not pay twice", "chạy lại bước chuyển không chuyển hai lần", log)
+print("\nPassed. / Đạt." if not fails else f"\n{fails} left. / Còn {fails} việc.")
 sys.exit(bool(fails))

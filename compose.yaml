@@ -1,4 +1,4 @@
-# Dịch vụ thật cho hai bài thực hành. Cổng lạ để khỏi đụng Postgres/Redis có sẵn trên máy.
+# Real services for the two labs. Unusual ports so they do not clash with a Postgres/Redis already on the machine.
 name: studystack-labs
 services:
   postgres:            # lab G05
@@ -9,7 +9,7 @@ services:
   redis:               # lab O03
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--maxmemory", "64mb"]
-  toxiproxy:           # đứng giữa app và Redis để cố ý làm chậm hoặc cắt
+  toxiproxy:           # sits between the app and Redis to slow it down or cut it on purpose
     image: ghcr.io/shopify/toxiproxy:2.12.0
     ports: ["127.0.0.1:56379:56379", "127.0.0.1:58474:8474"]
     depends_on: [redis]

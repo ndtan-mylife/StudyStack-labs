@@ -1,4 +1,4 @@
-"""Số dư ví, có cache Redis, có timeout, dự phòng và ngắt mạch. Chạy: uvicorn solution:app --app-dir o03 --port 8000"""
+"""Wallet balance with a Redis cache, timeout, fallback and circuit breaker. Run: uvicorn solution:app --app-dir o03 --port 8000"""
 import asyncio
 import time
 
@@ -8,14 +8,14 @@ from redis.backoff import NoBackoff
 from redis.asyncio.retry import Retry
 
 app = FastAPI()
-# retry 0 lần: thử lại một cache đang ốm chỉ làm người dùng chờ lâu hơn
+# 0 retries: trying a sick cache again only makes users wait longer
 cache = redis.Redis(host="127.0.0.1", port=56379, decode_responses=True,
                     socket_timeout=0.1, socket_connect_timeout=0.1, retry=Retry(NoBackoff(), 0))
 fails, open_until = 0, 0.0
 
 
 async def ask(call):
-    """Gọi Redis; hỏng thì trả None. Hỏng 3 lần liên tiếp thì 2 giây sau mới hỏi lại."""
+    """Ask Redis; return None when it fails. After 3 failures in a row, ask again only 2 seconds later."""
     global fails, open_until
     if time.monotonic() < open_until:
         return None
@@ -31,7 +31,7 @@ async def ask(call):
 
 
 async def from_db(uid: int) -> str:
-    await asyncio.sleep(0.03)  # database chậm hơn cache
+    await asyncio.sleep(0.03)  # the database is slower than the cache
     return str(uid * 1000)
 
 

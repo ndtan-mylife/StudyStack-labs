@@ -1,4 +1,4 @@
-"""Chấm lab O03: bật app, cố ý làm hỏng Redis qua Toxiproxy rồi đo. python o03/check.py [solution]"""
+"""Grades lab O03: starts the app, breaks Redis on purpose through Toxiproxy and measures. python o03/check.py [solution]"""
 import json
 import subprocess
 import sys
@@ -12,7 +12,7 @@ MOD, PORT, TOXI, fails = "solution" if "solution" in sys.argv else "app", 58000,
 
 
 def toxi(method, path, body=None):
-    # Toxiproxy chặn User-Agent của trình duyệt, nên đặt tên riêng
+    # Toxiproxy blocks browser User-Agents, so set our own name
     r = urllib.request.Request(TOXI + path, method=method, data=json.dumps(body).encode() if body is not None else None, headers={"User-Agent": "lab"})
     try:
         return urllib.request.urlopen(r, timeout=5).status
@@ -26,7 +26,7 @@ def hit(uid):
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/balance/{uid}", timeout=3) as r:
             good, src = json.load(r)["balance"] == uid * 1000, r.headers["x-source"]
     except Exception:
-        good, src = False, "lỗi"
+        good, src = False, "error"
     return good, time.perf_counter() - t, src
 
 
@@ -37,37 +37,37 @@ def load(n=40):
     return sum(not r[0] for r in R), ms[int(n * .95)], {r[2] for r in R}
 
 
-def ok(cond, vi, en, err, p95):
+def ok(cond, en, vi, err, p95):
     global fails
     fails += not cond
-    print("✓" if cond else "✗", f"{vi} / {en}\n    p95 = {p95:.0f} ms, lỗi/errors = {err}", flush=True)
+    print("✓" if cond else "✗", f"{en} / {vi}\n    p95 = {p95:.0f} ms, errors = {err}", flush=True)
 
 
 toxi("DELETE", "/proxies/redis")
-assert toxi("POST", "/proxies", {"name": "redis", "listen": "0.0.0.0:56379", "upstream": "redis:6379"}) == 201, "Toxiproxy chưa chạy: docker compose up -d --wait"
+assert toxi("POST", "/proxies", {"name": "redis", "listen": "0.0.0.0:56379", "upstream": "redis:6379"}) == 201, "Toxiproxy is not running: docker compose up -d --wait"
 srv = subprocess.Popen([sys.executable, "-m", "uvicorn", f"{MOD}:app", "--app-dir", str(Path(__file__).parent), "--port", str(PORT), "--log-level", "critical"])
 try:
-    until = time.time() + 90  # máy chậm có thể mất cả chục giây mới mở xong app
+    until = time.time() + 90  # a slow machine can take ten seconds or more to open the app
     while not hit(1)[0]:
         if srv.poll() is not None or time.time() > until:
-            sys.exit(f"App chưa chạy được, chưa chấm gì cả. Thử: uvicorn {MOD}:app --app-dir o03 --port 8000 / The app did not start, nothing was checked.")
+            sys.exit(f"The app did not start, nothing was checked. Try: uvicorn {MOD}:app --app-dir o03 --port 8000 / App chưa chạy được, chưa chấm gì cả.")
         time.sleep(0.2)
     load(); e, p, s = load()
-    ok(e == 0 and "cache" in s, "bình thường: có dùng cache", "healthy: the cache is used", e, p)
+    ok(e == 0 and "cache" in s, "healthy: the cache is used", "bình thường: có dùng cache", e, p)
     toxi("POST", "/proxies/redis/toxics", {"name": "slow", "type": "latency", "attributes": {"latency": 2000}})
     e, p, _ = load()
-    ok(e == 0 and p < 500, "Redis chậm thêm 2 giây: người dùng không phải chờ theo", "Redis 2 s slower: users do not wait for it", e, p)
+    ok(e == 0 and p < 500, "Redis 2 s slower: users do not wait for it", "Redis chậm thêm 2 giây: người dùng không phải chờ theo", e, p)
     toxi("DELETE", "/proxies/redis/toxics/slow"); toxi("POST", "/proxies/redis", {"enabled": False})
     load(); e, p, _ = load()
-    ok(e == 0 and p < 300, "Redis chết: vẫn trả đúng số dư", "Redis dead: balances are still right", e, p)
-    # Redis treo lâu: đã ngắt mạch thì phần lớn request không phải chờ timeout nữa
+    ok(e == 0 and p < 300, "Redis dead: balances are still right", "Redis chết: vẫn trả đúng số dư", e, p)
+    # Redis hangs for long: with the circuit open most requests no longer wait for the timeout
     toxi("POST", "/proxies/redis", {"enabled": True}); toxi("POST", "/proxies/redis/toxics", {"name": "hang", "type": "timeout", "attributes": {"timeout": 0}})
     time.sleep(2.2); load(); e, p, _ = load()
-    ok(e == 0 and p < 90, "Redis treo: đã ngắt mạch, không chờ timeout mỗi lần", "Redis hangs: circuit open, no timeout wait per request", e, p)
+    ok(e == 0 and p < 90, "Redis hangs: circuit open, no timeout wait per request", "Redis treo: đã ngắt mạch, không chờ timeout mỗi lần", e, p)
     toxi("DELETE", "/proxies/redis/toxics/hang"); time.sleep(2.5); load(); e, p, s = load()
-    ok(e == 0 and "cache" in s, "Redis sống lại: tự dùng cache trở lại", "Redis back: the cache is used again", e, p)
+    ok(e == 0 and "cache" in s, "Redis back: the cache is used again", "Redis sống lại: tự dùng cache trở lại", e, p)
 finally:
     srv.terminate()
     toxi("POST", "/proxies/redis", {"enabled": True})
-print("\nĐạt. / Passed." if not fails else f"\nCòn {fails} việc. / {fails} left.")
+print("\nPassed. / Đạt." if not fails else f"\n{fails} left. / Còn {fails} việc.")
 sys.exit(bool(fails))

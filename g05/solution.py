@@ -1,4 +1,4 @@
-"""Agent chuyển tiền. Chạy: python g05/solution.py start <mã> <số tiền>  |  python g05/solution.py resume <mã> yes|no"""
+"""Money transfer agent. Run: python g05/solution.py start <id> <amount>  |  python g05/solution.py resume <id> yes|no"""
 import sys
 from typing import TypedDict
 
@@ -17,8 +17,8 @@ class State(TypedDict, total=False):
 
 
 def approve(s: State):
-    # interrupt dừng đồ thị; lần chạy tiếp, nó trả về giá trị của Command(resume=...)
-    return {"ok": interrupt({"ref": s["ref"], "amount": s["amount"], "hỏi": "Chuyển số tiền này?"}) == "yes"}
+    # interrupt stops the graph; on the next run it returns the value of Command(resume=...)
+    return {"ok": interrupt({"ref": s["ref"], "amount": s["amount"], "question": "Transfer this amount?"}) == "yes"}
 
 
 def transfer(s: State):
@@ -39,11 +39,11 @@ def main(cmd, ref, arg):
     with psycopg.connect(DB) as db:
         db.execute("CREATE TABLE IF NOT EXISTS ledger (ref text PRIMARY KEY, amount bigint NOT NULL)")
     with PostgresSaver.from_conn_string(DB) as saver:
-        saver.setup()  # tạo bảng checkpoint, chạy lại không sao
+        saver.setup()  # create the checkpoint tables; running it again is fine
         app = g.compile(checkpointer=saver)
         cfg = {"configurable": {"thread_id": ref}}
         out = app.invoke({"ref": ref, "amount": int(arg)} if cmd == "start" else Command(resume=arg), cfg)
-    print("chờ duyệt:" if "__interrupt__" in out else "xong:", out)
+    print("waiting for approval:" if "__interrupt__" in out else "done:", out)
 
 
 if __name__ == "__main__":
