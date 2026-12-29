@@ -1,8 +1,8 @@
 # Real services for the labs. Unusual ports so they do not clash with a Postgres/Redis already on the machine.
 name: studystack-labs
 services:
-  postgres:            # lab G05
-    image: postgres:16-alpine
+  postgres:            # labs G05, B03, R01 (with pgvector)
+    image: pgvector/pgvector:1.0.0-pg16
     environment: { POSTGRES_PASSWORD: dev, POSTGRES_DB: lab }
     ports: ["127.0.0.1:55499:5432"]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d lab"], interval: 1s, retries: 30 }

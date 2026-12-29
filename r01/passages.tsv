@@ -1,0 +1,40 @@
+a01	Muốn đổi mã PIN, mở Cài đặt, chọn Bảo mật rồi chọn Thay mã PIN. Bạn cần nhập mã cũ một lần.
+a02	Quên mã PIN thì bấm “Tôi không nhớ mã” ở màn hình khoá và xác nhận bằng khuôn mặt.
+a03	Khi điện thoại bị lấy cắp, gọi 1900 0000 để khoá ví ngay. Tiền trong ví vẫn còn nguyên.
+a04	Đổi sang máy mới: cài ứng dụng, đăng nhập bằng số cũ, rồi quét khuôn mặt. Máy cũ tự đăng xuất.
+a05	Hạn mức chuyển tiền là 100 triệu đồng mỗi ngày cho tài khoản đã xác minh.
+a06	Tài khoản chưa xác minh chỉ nạp và chi tối đa 5 triệu đồng một tháng.
+a07	Để xác minh, chụp hai mặt căn cước và quay mặt theo hướng dẫn. Kết quả có trong 24 giờ.
+a08	Chuyển nhầm người: vào Lịch sử, chọn giao dịch, bấm Yêu cầu trả lại. Người nhận phải đồng ý thì tiền mới về.
+a09	Rút tiền về ngân hàng miễn phí ba lần đầu mỗi tháng, từ lần thứ tư là 3.300 đồng.
+a10	Liên kết ngân hàng cần số điện thoại ở ngân hàng trùng với số đăng ký ví.
+a11	Gỡ liên kết ngân hàng trong mục Nguồn tiền. Phải rút hết tiền đang chờ trước khi gỡ.
+a12	Tiền hoàn từ cửa hàng về ví trong 3 tới 5 ngày làm việc, tuỳ ngân hàng của cửa hàng.
+a13	Phiếu giảm giá chỉ dùng được một lần và mất hiệu lực sau ngày ghi trên phiếu.
+a14	Hoá đơn điện, nước, internet trả được trong mục Hoá đơn. Có thể đặt trả tự động hằng tháng.
+a15	Tắt trả tự động: vào Hoá đơn, chọn nhà cung cấp, gạt nút Tự động sang trái.
+a16	Đóng ví vĩnh viễn: rút hết tiền, rồi vào Cài đặt, chọn Xoá tài khoản. Dữ liệu được giữ 5 năm theo luật.
+a17	Tải sao kê dạng PDF hoặc Excel trong mục Lịch sử, chọn khoảng thời gian rồi bấm Xuất.
+a18	Tổng đài làm việc từ 7 giờ tới 22 giờ, kể cả cuối tuần và ngày lễ.
+a19	Trẻ dưới 15 tuổi dùng ví phụ do cha mẹ mở. Cha mẹ đặt mức chi và xem được mọi giao dịch.
+a20	Điểm thưởng đổi được thành tiền: 100 điểm bằng 1.000 đồng. Điểm hết hạn sau 12 tháng.
+a21	Mã lỗi E-204: ngân hàng của bạn đang bảo trì. Thử lại sau 30 phút, tiền chưa bị trừ.
+a22	Mã lỗi E-240: số tiền vượt hạn mức trong ngày. Chờ sang ngày mới hoặc xin nâng hạn mức.
+a23	Mã lỗi E-402: ví không đủ tiền. Nạp thêm rồi làm lại giao dịch.
+a24	Mã lỗi E-420: tài khoản người nhận đang bị tạm khoá, không nhận tiền được.
+a25	Biểu mẫu BM-17 dùng để xin nâng hạn mức. Gửi kèm bản chụp bảng lương ba tháng.
+a26	Biểu mẫu BM-71 dùng để báo giao dịch lạ. Gửi trong vòng 60 ngày kể từ ngày phát sinh.
+a27	Nhân viên của chúng tôi không bao giờ hỏi mã PIN hay mã OTP. Ai hỏi thì đó là lừa đảo.
+a28	Bật thông báo biến động số dư trong Cài đặt, mục Thông báo. Tin báo tới trong vài giây.
+a29	Quét mã QR ở quầy để trả tiền. Nếu máy ảnh không mở, hãy cấp quyền máy ảnh cho ứng dụng.
+a30	Ứng dụng cần Android 10 hoặc iOS 15 trở lên. Máy cũ hơn có thể dùng bản web.
+a31	Gửi tiết kiệm trong ví từ 1 triệu đồng, lãi trả vào ngày cuối tháng. Rút trước hạn thì mất lãi tháng đó.
+a32	Vay nhanh tối đa 20 triệu đồng, trả góp 3 tới 12 tháng. Trả chậm bị tính phí 5% trên số tiền trễ.
+a33	Chia tiền bữa ăn: chọn Chia hoá đơn, thêm bạn bè, mỗi người nhận một lời nhắc trả tiền.
+a34	Gửi lì xì: chọn Quà tặng, nhập số tiền và lời chúc. Người nhận có 24 giờ để mở, quá giờ tiền quay về.
+a35	Thay số điện thoại: cần cả số cũ và số mới đang hoạt động để nhận mã xác nhận.
+a36	Mua vé xe buýt và tàu điện trong mục Đi lại. Vé tháng có hiệu lực từ ngày bạn quét lần đầu.
+a37	Nạp tiền mặt ở cửa hàng tiện lợi: đưa mã vạch trong ứng dụng cho thu ngân, tối thiểu 50.000 đồng.
+a38	Chuyển tiền ra nước ngoài chưa hỗ trợ. Nhận tiền từ nước ngoài thì được, phí 1%.
+a39	Đăng nhập trên thiết bị lạ sẽ bị chặn 10 phút và báo về máy chính của bạn.
+a40	Muốn hoá đơn đỏ cho công ty, điền mã số thuế trong vòng 24 giờ sau khi thanh toán.
