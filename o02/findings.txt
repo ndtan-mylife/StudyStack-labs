@@ -1,0 +1,5 @@
+# Task 4: open http://127.0.0.1:56686, choose the service lab-o02, and answer from the traces, not from steps.py.
+# After each = write one of: search, rerank, generate
+q1 gives last year's number of days. Which step went wrong? =
+q3 is slow. Which step takes the time? =
+q4 fails. Which step should have warned us first? =

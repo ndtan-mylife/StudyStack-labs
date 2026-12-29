@@ -1,0 +1,26 @@
+# The web part of the assistant. __VERSION__ is filled in by check.py: v1 works, v2 never gets ready.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web }
+spec:
+  replicas: 1                      # TODO task 1: one copy. What do visitors see while it restarts?
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: python:3.12-alpine
+          command: ["python", "/code/web.py", "__VERSION__"]
+          ports: [{ containerPort: 8000 }]
+          # TODO task 2: Kubernetes sends visitors to a copy as soon as it starts. Add a readinessProbe on /ready
+          # TODO task 3: say how much this needs, resources: requests (cpu, memory) and a memory limit
+          volumeMounts: [{ name: code, mountPath: /code }]
+      volumes: [{ name: code, configMap: { name: web-code } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 8000 }]

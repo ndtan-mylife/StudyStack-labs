@@ -1,0 +1,30 @@
+# The web part of the assistant. __VERSION__ is filled in by check.py: v1 works, v2 never gets ready.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: python:3.12-alpine
+          command: ["python", "/code/web.py", "__VERSION__"]
+          ports: [{ containerPort: 8000 }]
+          readinessProbe:          # no visitors until /ready answers 200
+            httpGet: { path: /ready, port: 8000 }
+            periodSeconds: 1
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }   # what the scheduler sets aside
+            limits: { memory: 128Mi }              # above this the copy is stopped, not its neighbours
+          volumeMounts: [{ name: code, mountPath: /code }]
+      volumes: [{ name: code, configMap: { name: web-code } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 8000 }]
