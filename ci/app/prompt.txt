@@ -1,0 +1,1 @@
+Sort the expense into food, travel, bills or other. If it is not an expense, refuse.

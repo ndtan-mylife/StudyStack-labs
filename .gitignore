@@ -10,3 +10,4 @@ playwright-report/
 package-lock.json
 .renamed/
 .tsconfig.check.json
+.run-*/

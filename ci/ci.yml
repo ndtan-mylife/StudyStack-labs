@@ -1,0 +1,18 @@
+# On GitHub this file lives at .github/workflows/ci.yml. It runs, and it is green. That is the problem: it is always green.
+name: ci
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: bash tools.sh
+      - run: pip install -r requirements.txt
+      - run: pytest -q || true
+      - run: python grade.py
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "shipping"

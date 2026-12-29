@@ -1,0 +1,28 @@
+name: labs
+# Every lab on a machine nobody prepared: the model answer must pass, the starter must not
+on:
+  push:
+  workflow_dispatch:
+  schedule: [{ cron: "0 3 * * 1" }]
+permissions: { contents: read }
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { lab: [u01, g05, o01, ci, o02, o03, o04, h5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt
+      - run: docker compose up -d --wait
+      - run: python ${{ matrix.lab }}/check.py solution
+      - name: the starter must fail, and must have been checked
+        run: |
+          if python ${{ matrix.lab }}/check.py > out.txt 2>&1; then cat out.txt; echo "the starter passes"; exit 1; fi
+          cat out.txt; grep -q "left" out.txt
+      - name: the given tools install on a real GitHub machine
+        if: matrix.lab == 'ci'
+        run: cd ci/app && bash tools.sh && gitleaks version && pytest -q && python grade.py --min 80 && pip-audit -r requirements.txt

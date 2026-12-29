@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }                 # a stolen step cannot push code
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }                # the whole history: a key deleted yesterday is still a leaked key
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: bash tools.sh
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python grade.py --min 80           # a worse prompt is a bug too
+      - run: gitleaks git . --redact --no-banner
+      - run: pip-audit -r requirements.txt
+  deploy:
+    needs: check                                # only after everything above is green
+    if: github.ref == 'refs/heads/main'         # and only from main
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "shipping"
