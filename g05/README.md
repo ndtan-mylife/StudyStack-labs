@@ -6,9 +6,11 @@
 
 1. Try it: `python g05/app.py start T1 500000`. The money goes straight out.
 2. **Task 1:** replace `InMemorySaver` with `PostgresSaver` so progress lives in Postgres.
-3. **Task 2:** in `approve`, call `interrupt(...)` to stop and wait for a person.
+3. **Task 2:** in `approve`, call `interrupt(...)` to stop and wait for a person. Only a clear `yes` moves money.
 4. **Task 3:** in `transfer`, make a second run harmless (hint: `ref` is the primary key, use `ON CONFLICT`).
 5. Check: `python g05/check.py`. Each step runs in **its own process**, as if the machine had just restarted.
+
+**Here as an architect?** Nothing to write. Run `python g05/check.py`, then `python g05/check.py solution`, and for each line say what the client would lose if it failed.
 
 Stuck? See `solution.py`. No AI key needed.
 
@@ -20,8 +22,10 @@ Stuck? See `solution.py`. No AI key needed.
 
 1. Chạy thử: `python g05/app.py start T1 500000`. Tiền đi luôn.
 2. **Việc 1:** đổi `InMemorySaver` thành `PostgresSaver`, để tiến độ nằm trong Postgres.
-3. **Việc 2:** trong `approve`, gọi `interrupt(...)` để dừng và chờ người quyết định.
+3. **Việc 2:** trong `approve`, gọi `interrupt(...)` để dừng và chờ người quyết định. Chỉ `yes` rõ ràng mới được chuyển tiền.
 4. **Việc 3:** trong `transfer`, làm cho chạy lại cũng không chuyển hai lần (gợi ý: `ref` là khoá chính, dùng `ON CONFLICT`).
 5. Kiểm tra: `python g05/check.py`. Nó chạy mỗi bước ở **một tiến trình riêng**, giống như máy vừa khởi động lại.
+
+**Bạn học Architect?** Không phải viết gì. Chạy `python g05/check.py`, rồi `python g05/check.py solution`, và với mỗi dòng nói xem nếu trượt thì khách hàng mất gì.
 
 Bí thì xem `solution.py`. Không cần key AI.

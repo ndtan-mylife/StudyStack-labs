@@ -32,13 +32,20 @@ def ok(cond, en, vi, log=""):
         print("   ", log.split("\n")[-1][:200])
 
 
-a, b = (f"T-{uuid.uuid4().hex[:6]}" for _ in range(2))
+try:
+    psycopg.connect(lab.DB, connect_timeout=5).close()
+except psycopg.OperationalError:
+    sys.exit("Postgres is not running, nothing was checked: docker compose up -d --wait / Postgres chưa chạy, chưa chấm gì cả.")
+a, b, d = (f"T-{uuid.uuid4().hex[:6]}" for _ in range(3))
 _, log = run("start", a, 500000)
-ok("waiting for approval" in log and not paid(a), "stops before any money moves", "dừng lại, chưa chuyển tiền", log)
+waited = "waiting for approval" in log
+ok(waited and not paid(a), "stops before any money moves", "dừng lại, chưa chuyển tiền", log)
 good, log = run("resume", a, "yes")
 ok(good and paid(a) == [500000], "a new process resumes and transfers the right amount", "tiến trình mới vẫn chạy tiếp và chuyển đúng số tiền", log)
 run("start", b, 900000); good, log = run("resume", b, "no")
 ok(good and not paid(b), "a rejection moves nothing", "từ chối thì không chuyển", log)
+run("start", d, 700000); run("resume", d, "maybe")
+ok(waited and not paid(d), "an unclear answer moves nothing", "trả lời không rõ ràng thì không chuyển")
 try:  # crash between a finished transfer and saving progress: the transfer step is called again
     c = f"T-{uuid.uuid4().hex[:6]}"
     lab.transfer({"ref": c, "amount": 7}); lab.transfer({"ref": c, "amount": 7}); again, log = paid(c) == [7], ""

@@ -1,4 +1,4 @@
-# Real services for the two labs. Unusual ports so they do not clash with a Postgres/Redis already on the machine.
+# Real services for the labs. Unusual ports so they do not clash with a Postgres/Redis already on the machine.
 name: studystack-labs
 services:
   postgres:            # lab G05
@@ -13,3 +13,27 @@ services:
     image: ghcr.io/shopify/toxiproxy:2.12.0
     ports: ["127.0.0.1:56379:56379", "127.0.0.1:58474:8474"]
     depends_on: [redis]
+  api1: &api           # lab O01: two copies of the same app behind Nginx
+    image: python:3.12-alpine
+    command: ["python", "-u", "/lab/api.py"]
+    environment: { NAME: api1 }
+    volumes: ["./o01:/lab:ro"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/who"], interval: 1s, retries: 60 }
+  api2:
+    <<: *api
+    environment: { NAME: api2 }
+  nginx:               # starts with its default page; check.py loads your nginx.conf into it
+    image: nginx:1.30-alpine
+    volumes: ["./o01:/lab:ro"]
+    ports: ["127.0.0.1:58080:80"]
+  cloud:               # lab O04: a pretend AWS (moto). Nothing leaves your machine and nothing costs money
+    image: motoserver/moto:5.2.7
+    ports: ["127.0.0.1:55000:5000"]
+  terraform:           # not a server: runs one command and exits
+    image: hashicorp/terraform:1.17.3
+    profiles: [tools]
+    working_dir: /lab
+    environment: { TF_PLUGIN_CACHE_DIR: /plugins, TF_IN_AUTOMATION: "1", TF_VAR_llm_key: }
+    volumes: ["./o04:/lab", "plugins:/plugins"]
+volumes:
+  plugins:
